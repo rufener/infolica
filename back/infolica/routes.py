@@ -85,6 +85,7 @@ def includeme(config):
     config.add_route('controle_geometre','/infolica/api/controle_geometre')
     config.add_route('controle_geometre_s','/infolica/api/controle_geometre/')
     config.add_route('controle_geometre_by_affaire_id', '/infolica/api/affaire_controle_geometre/{id}')
+    config.add_route('affaire_controle_localisation_by_affaire_id', '/infolica/api/affaire_controle_localisation/{id}')
     #Numéros
     config.add_route('numeros','/infolica/api/numeros')
     config.add_route('numeros_s','/infolica/api/numeros/')

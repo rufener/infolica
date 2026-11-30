@@ -125,6 +125,11 @@ cadastres_Sauge_StAubin_id = 22,67
 # ID cadastre cantonal
 cadastre_cantonal_id = 0
 
+# Service WMS du SITN (contrôle de la localisation des affaires)
+sitn_wms_url = https://sitn.ne.ch/services/wms?MAP=services
+sitn_wms_layer_immeubles = mo9_immeubles
+sitn_wms_timeout = 10
+
 # Time delta to show last affaire in suivi_affaire in days
 affaire_show_timedelta = 30
 
