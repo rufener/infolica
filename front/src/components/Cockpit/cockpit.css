@@ -24,3 +24,9 @@
   border-width: 5px;
   border-style: solid;
 }
+
+.preavis_negatif {
+  border-color: red;
+  border-width: 5px;
+  border-style: solid;
+}

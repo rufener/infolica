@@ -80,6 +80,7 @@ def affaire_cockpit_view(request):
     affaire_etape_client_id = int(request.registry.settings['affaire_etape_client_id'])
 
     etape_finProcessus_id = request.registry.settings["affaire_etape_fin_processus_id"]
+    preavis_type_negatif_id = int(request.registry.settings.get('preavis_type_negatif_id', 2))
 
     query = request.dbsession.query(VAffaire)
 
@@ -139,14 +140,16 @@ def affaire_cockpit_view(request):
         etape_days_elapsed_text = "aujourd'hui" if etape_days_elapsed == 0 else ("hier" if etape_days_elapsed == 1 else str(etape_days_elapsed) + " jours")
         title = affaire.technicien_initiales + " — Affaire " + str(affaire.id) + " — " + affaire.cadastre + " — " + (affaire.nom if affaire.nom is not None else "~ Aucune description ~") + " — Dans cette étape depuis " + etape_days_elapsed_text
 
-        nb_preavis = request.dbsession.query(func.count(Preavis.affaire_id)).filter(Preavis.affaire_id == affaire.id).scalar()
-        nb_closed_preavis = request.dbsession.query(func.count(Preavis.affaire_id)).filter(Preavis.affaire_id == affaire.id, Preavis.date_reponse != None).scalar()
+        # statut des préavis: 'negatif' (au moins un préavis négatif) > 'pending' (au moins un préavis sans réponse) > 'ok' (tous rendus)
+        preavis_list = request.dbsession.query(Preavis.date_reponse, Preavis.preavis_type_id).filter(Preavis.affaire_id == affaire.id).all()
         preavis_status = None
-        if nb_preavis > 0:
-            if nb_preavis == nb_closed_preavis:
-                preavis_status = 'ok'
-            else:
+        if len(preavis_list) > 0:
+            if any(p.preavis_type_id == preavis_type_negatif_id for p in preavis_list):
+                preavis_status = 'negatif'
+            elif any(p.date_reponse is None for p in preavis_list):
                 preavis_status = 'pending'
+            else:
+                preavis_status = 'ok'
 
         tmp = {
             'id': affaire.id,
