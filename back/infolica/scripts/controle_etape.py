@@ -2,9 +2,10 @@ import logging
 from infolica.models import AffaireNumero, ControleEtape, ControleEtapeTypeAffaire, ControleGeometre, ControleMutation
 from infolica.models import Emolument, EmolumentAffaire, EmolumentAffaireRepartition, Facture, NumeroRelation
 from infolica.models import Preavis, SuiviMandat
-from infolica.models import NumeroDiffere, VAffaire
+from infolica.models import Affaire, NumeroDiffere, VAffaire
 
 from infolica.scripts.utils import Utils
+from infolica.scripts.localisation_affaire import check_localisation_affaire
 from sqlalchemy import func
 
 LOGGER = logging.getLogger(__name__)
@@ -402,3 +403,25 @@ class ControleEtapeChecker():
 
         return not affaire.geos_retarder_validation is True
 
+    
+
+    @staticmethod
+    def _get_localisation_bf_base_controle(**kwargs):
+        """
+        Contrôle que les coordonnées de l'affaire sont contenues dans l'un de ses biens-fonds de base (via le WMS du SITN).
+        Seul un service SITN indisponible ne bloque pas (on ne bloque pas le processus pour une panne externe).
+        """
+        request = kwargs.get('request')
+        affaire_id = kwargs.get('affaire_id')
+
+        affaire = request.dbsession.query(Affaire).filter(
+            Affaire.id == affaire_id
+        ).first()
+
+        result = check_localisation_affaire(request, affaire)
+
+        if result['status'] == 'service_error':
+            LOGGER.warning('Contrôle localisation_bf_base non effectué (affaire_id = {}): {}'.format(affaire_id, result['message']))
+            return True
+
+        return result['status'] == 'ok'
