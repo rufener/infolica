@@ -58,6 +58,7 @@ export default {
         balance: false,
         deleteReferencedNumberBtn: false,
         updateReferencedNumberBtn: false,
+        updateBaseNumberPPEBtn: false,
         numeros_references_card: false,
         numeros_reserves_card: false,
         numeros_reserves_immeuble_base: false,
@@ -570,6 +571,12 @@ export default {
           this.typesAffaires_conf.pcop
         ].includes(this.affaire.type_id)
           && (this.affaire.operateur_id === JSON.parse(localStorage.getItem("infolica_user")).id || role_id && !isNaN(role_id) && Number(process.env.VUE_APP_ADMIN_ROLE_ID) === Number(role_id)),
+
+        // Modification de l'immeuble de base par l'utilisateur PPE (combiné avec permission.editNumeroBaseAllowed)
+        updateBaseNumberPPEBtn: [
+          this.typesAffaires_conf.ppe,
+          this.typesAffaires_conf.modification_ppe
+        ].includes(this.affaire.type_id),
       }
     },
 

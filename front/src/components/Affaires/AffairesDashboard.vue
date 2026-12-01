@@ -72,6 +72,7 @@ export default {
         editFactureAllowed: false,
         editNumerosReferencesAllowed: false,
         editNumerosAllowed: false,
+        editNumeroBaseAllowed: false,
         editNumerosMOAllowed: false,
         editSuiviMandatAllowed: false,
         editEmolumentIndiceApplication: false,
@@ -254,6 +255,7 @@ export default {
           _this.permission.abandonAffaireEnabled = _this.affairePasCloturee;
           _this.permission.cloreAffaireEnabled = _this.affairePasCloturee && _this.affaireEnvoyee;
           _this.permission.editNumerosAllowed = checkPermission(process.env.VUE_APP_AFFAIRE_NUMERO_EDITION) && !_this.parentAffaireReadOnly;
+          _this.permission.editNumeroBaseAllowed = checkPermission(process.env.VUE_APP_AFFAIRE_PPE_EDITION) && !_this.parentAffaireReadOnly;
           _this.permission.editNumerosMOAllowed = checkPermission(process.env.VUE_APP_NUMERO_MO_EDITION) && !_this.parentAffaireReadOnly;
           _this.permission.editControleGeometreAllowed = checkPermission(process.env.VUE_APP_AFFAIRE_CONTROLE_GEOMETRE_EDITION) && !_this.parentAffaireReadOnly;
           _this.permission.editSuiviMandatAllowed = checkPermission(process.env.VUE_APP_AFFAIRE_SUIVI_EDITION) && !_this.affaireValidee;
@@ -307,6 +309,7 @@ export default {
           // Opérateur ppe peut modifier les informations générales de l'affaire
           if(role_id && !isNaN(role_id) && Number(role_id) === Number(process.env.VUE_APP_PPE_ROLE_ID)) {
             _this.permission.editNumerosReferencesAllowed = !_this.parentAffaireReadOnly;
+            _this.permission.editNumeroBaseAllowed = !_this.parentAffaireReadOnly;
             _this.permission.editAffaireAllowed = !_this.parentAffaireReadOnly;
             _this.permission.affaireCloture = [ _this.typesAffaires_conf.ppe, _this.typesAffaires_conf.modification_ppe].includes(_this.affaire.type_id);
           }
@@ -314,6 +317,7 @@ export default {
           // Opérateur mo_ppe peut modifier les informations générales de l'affaire
           if(role_id && !isNaN(role_id) && Number(role_id) === Number(process.env.VUE_APP_MO_PPE_ROLE_ID)) {
             _this.permission.editNumerosReferencesAllowed = !_this.parentAffaireReadOnly;
+            _this.permission.editNumeroBaseAllowed = !_this.parentAffaireReadOnly;
             _this.permission.editAffaireAllowed = !_this.parentAffaireReadOnly;
             _this.permission.affaireCloture = [ _this.typesAffaires_conf.ppe, _this.typesAffaires_conf.modification_ppe].includes(_this.affaire.type_id);
           }

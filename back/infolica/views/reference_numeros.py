@@ -87,12 +87,20 @@ def modification_reference_numeros_view(request):
     """
     modification reference numero
     """
-    # Check authorization
-    if not Utils.has_permission(request, request.registry.settings['affaire_numero_edition']):
-        raise exc.HTTPForbidden()
+    settings = request.registry.settings
 
     # Get affaire_id
     affaire_id = request.params['affaire_id'] if 'affaire_id' in request.params else None
+
+    # Check authorization: édition des numéros, ou édition PPE pour les affaires de PPE
+    if not Utils.has_permission(request, settings['affaire_numero_edition']):
+        affaire = request.dbsession.query(Affaire).filter(Affaire.id == affaire_id).first()
+        affaire_types_ppe = [int(settings['affaire_type_ppe_id']), int(settings['affaire_type_modification_ppe_id'])]
+
+        if affaire is None \
+            or affaire.type_id not in affaire_types_ppe \
+            or not Utils.has_permission(request, settings['affaire_ppe_edition']):
+            raise exc.HTTPForbidden()
 
     # get old and new number
     numero_id_old = request.params['numero_id_old'] if 'numero_id_old' in request.params else None

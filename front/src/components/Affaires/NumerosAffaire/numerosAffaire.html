@@ -44,11 +44,11 @@
                                                 <md-table-cell md-label="Repris par" md-sort-by="affaire_destination_id">
                                                     <a v-bind:href="item.affaire_destination_href">{{item.affaire_destination_id }}</a>
                                                 </md-table-cell>
-                                                <md-table-cell md-label="Action" v-if="permission.editNumerosAllowed && (show.deleteReferencedNumberBtn || show.updateReferencedNumberBtn)">
-                                                    <md-button class="md-icon-button md-accent md-dense" @click="onRemoveNumeroReference(item)" title="Délier l'immeuble de l'affaire" v-if="show.deleteReferencedNumberBtn">
+                                                <md-table-cell md-label="Action" v-if="(permission.editNumerosAllowed && (show.deleteReferencedNumberBtn || show.updateReferencedNumberBtn)) || (permission.editNumeroBaseAllowed && show.updateBaseNumberPPEBtn)">
+                                                    <md-button class="md-icon-button md-accent md-dense" @click="onRemoveNumeroReference(item)" title="Délier l'immeuble de l'affaire" v-if="permission.editNumerosAllowed && show.deleteReferencedNumberBtn">
                                                         <md-icon>delete</md-icon>
                                                     </md-button>
-                                                    <md-button class="md-icon-button md-accent md-dense" @click="onUpdateBaseNumber(item)" title="Modifier l'immeuble de base" v-if="show.updateReferencedNumberBtn">
+                                                    <md-button class="md-icon-button md-accent md-dense" @click="onUpdateBaseNumber(item)" title="Modifier l'immeuble de base" v-if="(permission.editNumerosAllowed && show.updateReferencedNumberBtn) || (permission.editNumeroBaseAllowed && show.updateBaseNumberPPEBtn)">
                                                         <md-icon>wifi_protected_setup</md-icon>
                                                     </md-button>
                                                 </md-table-cell>
