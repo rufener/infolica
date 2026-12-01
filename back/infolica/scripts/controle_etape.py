@@ -2,7 +2,7 @@ import logging
 from infolica.models import AffaireNumero, ControleEtape, ControleEtapeTypeAffaire, ControleGeometre, ControleMutation
 from infolica.models import Emolument, EmolumentAffaire, EmolumentAffaireRepartition, Facture, NumeroRelation
 from infolica.models import Preavis, SuiviMandat
-from infolica.models import Affaire, NumeroDiffere, VAffaire
+from infolica.models import Affaire, Numero, NumeroDiffere, VAffaire
 
 from infolica.scripts.utils import Utils
 from infolica.scripts.localisation_affaire import check_localisation_affaire
@@ -425,3 +425,29 @@ class ControleEtapeChecker():
             return True
 
         return result['status'] == 'ok'
+
+
+    @staticmethod
+    def _get_presence_bf_base_controle(**kwargs):
+        """
+        Contrôle qu'au moins un bien-fonds de base (numéro de type bien-fonds ou DDP) est lié à l'affaire.
+        """
+        request = kwargs.get('request')
+        affaire_id = kwargs.get('affaire_id')
+
+        affaire_numero_type_ancien_id = int(request.registry.settings['affaire_numero_type_ancien_id'])
+        numero_bf_id = int(request.registry.settings['numero_bf_id'])
+        numero_ddp_id = int(request.registry.settings['numero_ddp_id'])
+
+        nb_bf_base = request.dbsession.query(
+            func.count(AffaireNumero.id)
+        ).join(
+            Numero, Numero.id == AffaireNumero.numero_id
+        ).filter(
+            AffaireNumero.affaire_id == affaire_id,
+            AffaireNumero.type_id == affaire_numero_type_ancien_id,
+            AffaireNumero.actif == True,
+            Numero.type_id.in_([numero_bf_id, numero_ddp_id])
+        ).scalar()
+
+        return nb_bf_base > 0
